@@ -1,0 +1,19 @@
+# Virtual Environment
+.venv/
+venv/
+ENV/
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# SQLite Database (local tests)
+*.sqlite3
+
+# Media Files (user uploaded photos)
+media/
+
+# IDE / Editor
+.vscode/
+.idea/

@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CivicTrace | Transparent Civic Infrastructure Tracking</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: #f8fafc;
+            color: #0f172a;
+            line-height: 1.5;
+        }
+
+        nav {
+            background: #ffffff;
+            padding: 16px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 800;
+            color: #047857;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-link {
+            color: #475569;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .btn-report-nav {
+            background: #047857;
+            color: white !important;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: 0.2s;
+        }
+
+        .hero {
+            padding: 60px 8% 40px;
+            background: linear-gradient(180deg, #ecfdf5 0%, #f8fafc 100%);
+            text-align: center;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #d1fae5;
+            color: #065f46;
+            font-size: 12px;
+            font-weight: 700;
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 16px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        h1 {
+            font-size: clamp(32px, 4vw, 48px);
+            font-weight: 800;
+            color: #0f172a;
+            letter-spacing: -1px;
+            max-width: 800px;
+            margin: 0 auto 16px;
+        }
+
+        .hero p {
+            max-width: 620px;
+            margin: 0 auto 28px;
+            font-size: 16px;
+            color: #475569;
+        }
+
+        /* Live Statistics Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            max-width: 900px;
+            margin: 0 auto 30px;
+            padding: 0 10px;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        /* Search & Filter Bar */
+        .filter-section {
+            padding: 0 8% 30px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .filter-form {
+            display: flex;
+            gap: 12px;
+            background: white;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 4px 12px rgba(15,23,42,0.03);
+            flex-wrap: wrap;
+        }
+
+        .filter-input {
+            flex: 2;
+            min-width: 200px;
+            padding: 10px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .filter-select {
+            flex: 1;
+            min-width: 160px;
+            padding: 10px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+        }
+
+        .filter-btn {
+            background: #0f172a;
+            color: white;
+            padding: 10px 20px;
+            border: 0;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .reset-link {
+            display: inline-flex;
+            align-items: center;
+            color: #64748b;
+            text-decoration: none;
+            font-size: 13px;
+            padding: 10px 8px;
+        }
+
+        /* Issues Grid */
+        .issues-section {
+            padding: 10px 8% 60px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .issue-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .issue-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(15,23,42,0.06);
+        }
+
+        .issue-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            background: #f1f5f9;
+        }
+
+        .card-body {
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .badge-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .badge-status {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+            text-transform: uppercase;
+        }
+
+        .badge-recurring {
+            font-size: 11px;
+            font-weight: 700;
+            background: #fee2e2;
+            color: #b91c1c;
+            padding: 3px 8px;
+            border-radius: 6px;
+            border: 1px solid #fca5a5;
+        }
+
+        .issue-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 6px;
+        }
+
+        .issue-location {
+            font-size: 13px;
+            color: #64748b;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: flex-start;
+            gap: 4px;
+        }
+
+        .issue-desc {
+            font-size: 14px;
+            color: #334155;
+            line-height: 1.5;
+            margin-bottom: 14px;
+            flex-grow: 1;
+        }
+
+        .card-footer {
+            border-top: 1px solid #f1f5f9;
+            padding-top: 12px;
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card-date {
+            font-size: 12px;
+            color: #94a3b8;
+        }
+
+        .btn-track {
+            color: #047857;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        footer {
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            padding: 30px 8%;
+            text-align: center;
+            font-size: 13px;
+            color: #64748b;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="logo">CivicTrace</div>
+        <div style="display: flex; gap: 16px; align-items: center;">
+            <a class="nav-link" href="#explore">Feed</a>
+            <a class="nav-link btn-report-nav" href="/report/">+ Report Issue</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <span class="tag">Citizen-Powered Transparency</span>
+        <h1>Track recurring civic failures. Verify genuine repairs.</h1>
+        <p>A unified evidence platform to document infrastructure breakdowns, link repeat problems, and hold local governance accountable.</p>
+
+        <!-- Dynamic Live Stats -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">{{ total_issues }}</div>
+                <div class="stat-label">Total Reports</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" style="color: #d97706;">{{ in_progress_count }}</div>
+                <div class="stat-label">In Progress</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" style="color: #059669;">{{ resolved_count }}</div>
+                <div class="stat-label">Resolved / Fixed</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" style="color: #dc2626;">{{ recurring_count }}</div>
+                <div class="stat-label">Chronic / Recurring</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Search & Filter Controls -->
+    <section class="filter-section" id="explore">
+        <form method="get" class="filter-form">
+            <input type="text" name="q" class="filter-input" placeholder="Search by street, area, landmark, or description..." value="{{ search_query }}">
+            
+            <select name="type" class="filter-select">
+                <option value="">All Categories</option>
+                <option value="Pothole" {% if selected_type == 'Pothole' %}selected{% endif %}>Pothole / Road</option>
+                <option value="Streetlight" {% if selected_type == 'Streetlight' %}selected{% endif %}>Broken Streetlight</option>
+                <option value="Drainage" {% if selected_type == 'Drainage' %}selected{% endif %}>Blocked Drain</option>
+                <option value="Garbage" {% if selected_type == 'Garbage' %}selected{% endif %}>Garbage / Waste</option>
+                <option value="Other" {% if selected_type == 'Other' %}selected{% endif %}>Other</option>
+            </select>
+
+            <button type="submit" class="filter-btn">Filter Feed</button>
+            {% if search_query or selected_type %}
+            <a href="/" class="reset-link">Reset</a>
+            {% endif %}
+        </form>
+    </section>
+
+    <!-- Public Feed Grid -->
+    <main class="issues-section">
+        <div class="section-header">
+            <h2 style="font-size: 20px; font-weight: 700;">Infrastructure Incident Feed ({{ issues|length }})</h2>
+        </div>
+
+        <div class="cards-grid">
+            {% for issue in issues %}
+            <article class="issue-card">
+                {% if issue.image %}
+                <img src="{{ issue.image.url }}" alt="{{ issue.issue_type }}" class="issue-image">
+                {% endif %}
+                <div class="card-body">
+                    <div class="badge-row">
+                        <span class="badge-status" style="
+                            {% if issue.status == 'Resolved' %} background: #d1fae5; color: #065f46;
+                            {% elif issue.status == 'In Progress' %} background: #fef3c7; color: #92400e;
+                            {% else %} background: #e0f2fe; color: #0369a1; {% endif %}">
+                            {{ issue.status }}
+                        </span>
+
+                        {% if issue.is_recurring %}
+                        <span class="badge-recurring">⚠️ {{ issue.recurring_count }}x Recurring</span>
+                        {% endif %}
+                    </div>
+
+                    <h3 class="issue-title">{{ issue.issue_type }}</h3>
+                    <div class="issue-location">📍 {{ issue.location }}</div>
+                    <p class="issue-desc">{{ issue.description|truncatewords:24 }}</p>
+
+                    <div class="card-footer">
+                        <span class="card-date">{{ issue.created_at|date:"M d, Y" }}</span>
+                        <a href="/issue/{{ issue.id }}/" class="btn-track">Track & Verify →</a>
+                    </div>
+                </div>
+            </article>
+            {% empty %}
+            <div style="grid-column: 1 / -1; background: white; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 40px; text-align: center; color: #64748b;">
+                <p style="font-size: 16px; font-weight: 600;">No reports match your search criteria.</p>
+                <a href="/" style="color: #047857; font-weight: 600; text-decoration: none; margin-top: 8px; display: inline-block;">Clear Filters</a>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+
+    <footer>
+        CivicTrace Civic Intelligence Platform — Evidence-backed municipal tracking.
+    </footer>
+
+</body>
+</html>
