@@ -253,10 +253,10 @@
                 scrollWheelZoom: false
             }).setView([lat, lng], 16);
 
-            L.tileLayer('https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', {
-                maxZoom: 20,
-                attribution: '&copy; OpenStreetMap France'
-            }).addTo(map);
+            L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19,
+    attribution: 'Tiles © Esri — Source: Esri, HERE, Garmin, USGS, Intermap, INCREMENT P, NRCan, Esri Japan, METI, Esri China (Hong Kong), Esri Korea, Esri (Thailand), NGCC, (c) OpenStreetMap contributors, and the GIS User Community'
+}).addTo(map);
 
             L.marker([lat, lng]).addTo(map)
                 .bindPopup("<b>{{ issue.issue_type }}</b><br>{{ issue.location|truncatewords:8 }}")
