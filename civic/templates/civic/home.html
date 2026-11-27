@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CivicTrace | Transparent Civic Infrastructure Tracking</title>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
     <style>
         * {
@@ -28,7 +30,7 @@
             border-bottom: 1px solid #e2e8f0;
             position: sticky;
             top: 0;
-            z-index: 100;
+            z-index: 1000;
         }
 
         .logo {
@@ -54,7 +56,7 @@
         }
 
         .hero {
-            padding: 60px 8% 40px;
+            padding: 50px 8% 30px;
             background: linear-gradient(180deg, #ecfdf5 0%, #f8fafc 100%);
             text-align: center;
         }
@@ -73,17 +75,17 @@
         }
 
         h1 {
-            font-size: clamp(32px, 4vw, 48px);
+            font-size: clamp(30px, 4vw, 44px);
             font-weight: 800;
             color: #0f172a;
             letter-spacing: -1px;
             max-width: 800px;
-            margin: 0 auto 16px;
+            margin: 0 auto 14px;
         }
 
         .hero p {
             max-width: 620px;
-            margin: 0 auto 28px;
+            margin: 0 auto 24px;
             font-size: 16px;
             color: #475569;
         }
@@ -93,8 +95,8 @@
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
             gap: 16px;
-            max-width: 900px;
-            margin: 0 auto 30px;
+            max-width: 960px;
+            margin: 0 auto 10px;
             padding: 0 10px;
         }
 
@@ -120,10 +122,58 @@
             margin-top: 4px;
         }
 
+        /* Live Hotspot Map Section */
+        .map-section {
+            padding: 10px 8% 30px;
+            max-width: 1120px;
+            margin: 0 auto;
+        }
+
+        .map-wrapper {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 18px;
+            box-shadow: 0 4px 16px rgba(15,23,42,0.04);
+        }
+
+        .map-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .map-legend {
+            display: flex;
+            gap: 14px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #475569;
+        }
+
+        .legend-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 4px;
+        }
+
+        #hotspot-map {
+            height: 360px;
+            width: 100%;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            z-index: 1;
+        }
+
         /* Search & Filter Bar */
         .filter-section {
             padding: 0 8% 30px;
-            max-width: 1000px;
+            max-width: 1120px;
             margin: 0 auto;
         }
 
@@ -181,7 +231,7 @@
         /* Issues Grid */
         .issues-section {
             padding: 10px 8% 60px;
-            max-width: 1200px;
+            max-width: 1120px;
             margin: 0 auto;
         }
 
@@ -194,7 +244,7 @@
 
         .cards-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
             gap: 20px;
         }
 
@@ -312,6 +362,7 @@
     <nav>
         <div class="logo">CivicTrace</div>
         <div style="display: flex; gap: 16px; align-items: center;">
+            <a class="nav-link" href="#hotspot-section">Hotspot Map</a>
             <a class="nav-link" href="#explore">Feed</a>
             <a class="nav-link btn-report-nav" href="/report/">+ Report Issue</a>
         </div>
@@ -342,6 +393,24 @@
             </div>
         </div>
     </header>
+
+    <!-- Live FastAPI Powered Hotspot Map -->
+    <section class="map-section" id="hotspot-section">
+        <div class="map-wrapper">
+            <div class="map-header">
+                <div>
+                    <h2 style="font-size: 18px; font-weight: 700; color: #0f172a;">Live Civic Hotspot Map</h2>
+                    <span id="api-status" style="font-size: 12px; color: #64748b;">Connecting to FastAPI Analytics Engine...</span>
+                </div>
+                <div class="map-legend">
+                    <span><span class="legend-dot" style="background: #dc2626;"></span>Recurring / Chronic</span>
+                    <span><span class="legend-dot" style="background: #0284c7;"></span>Active Report</span>
+                    <span><span class="legend-dot" style="background: #059669;"></span>Resolved</span>
+                </div>
+            </div>
+            <div id="hotspot-map"></div>
+        </div>
+    </section>
 
     <!-- Search & Filter Controls -->
     <section class="filter-section" id="explore">
@@ -413,5 +482,74 @@
         CivicTrace Civic Intelligence Platform — Evidence-backed municipal tracking.
     </footer>
 
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            var map = L.map('hotspot-map', {
+                scrollWheelZoom: false
+            }).setView([26.62, 80.69], 11);
+
+            L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19,
+    attribution: 'Tiles © Esri — Source: Esri, HERE, Garmin, USGS, Intermap, INCREMENT P, NRCan, Esri Japan, METI, Esri China (Hong Kong), Esri Korea, Esri (Thailand), NGCC, (c) OpenStreetMap contributors, and the GIS User Community'
+}).addTo(map);
+
+            var apiStatus = document.getElementById('api-status');
+
+            // FastAPI Microservice se live coordinates fetch karna
+            fetch('http://127.0.0.1:8001/api/map-issues')
+                .then(response => response.json())
+                .then(data => {
+                    apiStatus.innerText = "✓ Live synced with FastAPI (" + data.total_pinned + " geo-tagged incidents)";
+                    apiStatus.style.color = "#059669";
+
+                    if (data.pins && data.pins.length > 0) {
+                        var bounds = [];
+
+                        data.pins.forEach(function(pin) {
+                            var markerColor = '#0284c7'; // Active Blue
+                            if (pin.is_recurring) {
+                                markerColor = '#dc2626'; // Chronic Red
+                            } else if (pin.status === 'Resolved') {
+                                markerColor = '#059669'; // Resolved Green
+                            }
+
+                            var circleMarker = L.circleMarker([pin.latitude, pin.longitude], {
+                                radius: pin.is_recurring ? 11 : 8,
+                                fillColor: markerColor,
+                                color: "#ffffff",
+                                weight: 2,
+                                opacity: 1,
+                                fillOpacity: 0.9
+                            }).addTo(map);
+
+                            var recurringBadge = pin.is_recurring
+                                ? `<div style="color:#dc2626; font-weight:bold; font-size:11px; margin-top:3px;">⚠️ Chronic Spot (${pin.recurring_count}x reports)</div>`
+                                : '';
+
+                            circleMarker.bindPopup(`
+                                <div style="font-family: sans-serif; min-width: 170px;">
+                                    <strong style="font-size: 14px; color: #0f172a;">${pin.issue_type}</strong>
+                                    <div style="font-size: 12px; color: #475569; margin-top: 2px;">${pin.location}</div>
+                                    <div style="font-size: 11px; font-weight: 700; margin-top: 4px; color: ${markerColor};">Status: ${pin.status}</div>
+                                    ${recurringBadge}
+                                    <a href="/issue/${pin.id}/" style="display:inline-block; margin-top:6px; font-size:12px; font-weight:bold; color:#047857; text-decoration:none;">Inspect & Verify →</a>
+                                </div>
+                            `);
+
+                            bounds.push([pin.latitude, pin.longitude]);
+                        });
+
+                        // Map ko automatic saare pins par zoom/fit karna
+                        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 15 });
+                    }
+                })
+                .catch(err => {
+                    apiStatus.innerText = "⚠️ FastAPI Analytics Engine offline (Start uvicorn on port 8001 to load live pins)";
+                    apiStatus.style.color = "#d97706";
+                });
+        });
+    </script>
 </body>
 </html>
